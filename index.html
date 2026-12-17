@@ -3,420 +3,320 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventario Escáner y Búsqueda Visual</title>
+    <title>Inventario & POS Nube GT</title>
     <style>
         :root {
             --primary: #1a73e8;
             --primary-dark: #1557b0;
-            --purple: #7b1fa2;
-            --purple-dark: #5c137c;
             --bg: #f4f6f9;
             --card: #ffffff;
             --text: #202124;
+            --muted: #5f6368;
             --border: #dadce0;
             --success: #1e8e3e;
             --danger: #d93025;
+            --warning: #f29900;
+            --purple: #7b1fa2;
         }
-
-        * {
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            padding-bottom: 40px;
-        }
-
-        header {
-            background-color: var(--primary);
-            color: white;
-            padding: 15px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-        }
-
-        header h1 {
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
-
-        .sync-badge {
-            font-size: 0.75rem;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 3px 8px;
-            border-radius: 12px;
-            display: inline-block;
-            margin-top: 4px;
-        }
-
-        .menu-btn {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.8rem;
-            cursor: pointer;
-            line-height: 1;
-            padding: 5px;
-        }
-
-        .container {
-            max-width: 520px;
-            margin: 15px auto;
-            padding: 0 15px;
-        }
-
-        .card {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            margin-bottom: 15px;
-        }
-
-        .scanner-box {
-            position: relative;
-            width: 100%;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 12px;
-            background: #000;
-            border: 2px dashed var(--border);
-        }
-
-        video {
-            width: 100%;
-            display: block;
-            max-height: 260px;
-            object-fit: cover;
-        }
-
-        .scan-line {
-            position: absolute;
-            top: 50%;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: #ff3b30;
-            box-shadow: 0 0 8px #ff3b30;
-            transform: translateY(-50%);
-            pointer-events: none;
-        }
-
-        .visual-guide {
-            position: absolute;
-            top: 15%;
-            left: 20%;
-            right: 20%;
-            bottom: 15%;
-            border: 2px solid rgba(255, 255, 255, 0.8);
-            border-radius: 12px;
-            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
-            pointer-events: none;
-        }
-
-        .action-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 13px 10px;
-            border: none;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-            margin-bottom: 8px;
-        }
-
-        .btn-scan {
-            background-color: var(--primary);
-            color: white;
-            margin-bottom: 0;
-        }
-        .btn-scan:hover { background-color: var(--primary-dark); }
-
-        .btn-visual {
-            background-color: var(--purple);
-            color: white;
-            margin-bottom: 0;
-        }
-        .btn-visual:hover { background-color: var(--purple-dark); }
-
-        .btn-capture-match {
-            background-color: var(--purple);
-            color: white;
-        }
-
-        .btn-stop {
-            background-color: var(--danger);
-            color: white;
-        }
-
-        .btn-photo {
-            background-color: #f1f3f4;
-            color: var(--text);
-            border: 1px solid var(--border);
-            padding: 10px;
-            font-size: 0.9rem;
-        }
-
-        .btn-save {
-            background-color: var(--success);
-            color: white;
-            margin-top: 10px;
-            font-size: 1rem;
-        }
-
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: #5f6368;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 1rem;
-            background: #fff;
-        }
-
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .photo-preview-box {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: #f8f9fa;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .photo-preview-box img {
-            width: 68px;
-            height: 68px;
-            object-fit: cover;
-            border-radius: 8px;
-            background: #e8eaed;
-            border: 1px solid #dadce0;
-        }
-
-        .status-msg {
-            font-size: 0.85rem;
-            color: var(--primary);
-            margin-bottom: 10px;
-            font-weight: 500;
-            text-align: center;
-        }
-
-        .badge-info {
-            background-color: #e8f0fe;
-            color: #1967d2;
-            padding: 10px 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            margin-bottom: 15px;
-            display: none;
-            line-height: 1.4;
-        }
-
-        .matches-panel {
-            background: #f3e5f5;
-            border: 1px solid #ce93d8;
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 15px;
-        }
-
-        .matches-panel h3 {
-            font-size: 0.9rem;
-            color: var(--purple-dark);
-            margin-bottom: 8px;
-        }
-
-        .match-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: white;
-            padding: 8px;
-            border-radius: 8px;
-            margin-bottom: 6px;
-            cursor: pointer;
-            border: 1px solid #e1bee7;
-            transition: transform 0.1s;
-        }
-
-        .match-item:hover {
-            transform: scale(1.01);
-            border-color: var(--purple);
-        }
-
-        .match-item img {
-            width: 48px;
-            height: 48px;
-            border-radius: 6px;
-            object-fit: cover;
-        }
-
-        .match-info {
-            flex: 1;
-            font-size: 0.85rem;
-        }
-
-        .match-score {
-            background: var(--purple);
-            color: white;
-            font-size: 0.75rem;
-            font-weight: bold;
-            padding: 3px 7px;
-            border-radius: 10px;
-        }
-
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 50px; overflow-x: hidden; }
         .hidden { display: none !important; }
 
-        table {
+        /* PIN Overlay */
+        #pinOverlay {
+            position: fixed; inset: 0; background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            z-index: 9999; display: flex; align-items: center; justify-content: center; color: white; padding: 20px;
+        }
+        .pin-box {
+            background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); padding: 25px;
+            border-radius: 16px; text-align: center; width: 100%; max-width: 310px;
+        }
+        .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0; }
+        .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid white; transition: background 0.2s; }
+        .pin-dot.filled { background: white; }
+        .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .pin-key {
+            background: rgba(255,255,255,0.2); border: none; color: white; font-size: 1.35rem;
+            font-weight: 600; padding: 14px; border-radius: 10px; cursor: pointer;
+        }
+        .pin-key:active { background: rgba(255,255,255,0.4); }
+
+        /* Header & Menú Lateral Izquierdo */
+        header {
+            background-color: var(--primary); color: white; padding: 14px 18px; display: flex;
+            align-items: center; gap: 14px; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .menu-btn { background: none; border: none; color: white; font-size: 1.7rem; cursor: pointer; line-height: 1; }
+        header h1 { font-size: 1.15rem; font-weight: 600; }
+        .sync-badge { font-size: 0.72rem; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 12px; display: inline-block; margin-top: 3px; }
+
+        .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; }
+        .drawer {
+            position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: white;
+            z-index: 201; transition: left 0.25s ease; display: flex; flex-direction: column;
+            box-shadow: 2px 0 12px rgba(0,0,0,0.2);
+        }
+        .drawer.open { left: 0; }
+        .drawer-header { background: var(--primary); color: white; padding: 22px 18px; }
+        .drawer-item {
+            padding: 15px 18px; border: none; background: none; text-align: left; font-size: 0.96rem;
+            color: var(--text); border-bottom: 1px solid #f1f3f4; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .drawer-item:hover, .drawer-item.active { background: #e8f0fe; color: var(--primary); font-weight: 600; }
+        .alert-pill { background: var(--danger); color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+
+        /* Contenedores & Formularios */
+        .container { max-width: 540px; margin: 15px auto; padding: 0 14px; }
+        .card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 15px; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-purple { background: var(--purple); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-outline { background: #f1f3f4; color: var(--text); border: 1px solid var(--border); }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+        input, select { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.98rem; background: #fff; }
+        .scanner-box { position: relative; width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 10px; background: #000; }
+        video { width: 100%; display: block; max-height: 240px; object-fit: cover; }
+        .scan-line { position: absolute; top: 50%; left: 10%; right: 10%; height: 2px; background: #ff3b30; box-shadow: 0 0 8px #ff3b30; }
+        .photo-preview-box { border: 2px dashed var(--border); border-radius: 8px; padding: 10px; text-align: center; background: #fafafa; }
+        .photo-preview-box img { max-width: 120px; max-height: 120px; border-radius: 8px; object-fit: cover; margin-bottom: 8px; }
+        .badge-info { background: #e8f0fe; color: #1967d2; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 12px; display: none; }
+
+        /* Carrusel Cascada Horizontal Sincronizado */
+        .family-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; scrollbar-width: none; }
+        .family-chips::-webkit-scrollbar { display: none; }
+        .chip { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: white; font-size: 0.85rem; white-space: nowrap; cursor: pointer; }
+        .chip.active { background: var(--primary); color: white; border-color: var(--primary); font-weight: 600; }
+
+        .carousel-wrapper {
+            position: relative;
             width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        th, td {
-            padding: 10px 6px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.9rem;
-            vertical-align: middle;
-        }
-
-        th {
-            background-color: #f8f9fa;
-            color: #5f6368;
-            font-weight: 600;
-        }
-
-        tbody tr {
-            cursor: pointer;
-        }
-
-        tbody tr:hover {
-            background-color: #f1f3f4;
-        }
-
-        .prod-cell {
             display: flex;
             align-items: center;
-            gap: 8px;
         }
-
-        .prod-thumb {
-            width: 38px;
-            height: 38px;
-            border-radius: 6px;
-            object-fit: cover;
-            flex-shrink: 0;
-            background: #e8eaed;
-        }
-
-        td.num {
-            text-align: right;
-            font-weight: bold;
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.92);
             color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+        .nav-arrow:active { transform: translateY(-50%) scale(0.92); }
+        .nav-prev { left: 2px; }
+        .nav-next { right: 2px; }
 
-        .empty-state {
-            text-align: center;
-            color: #80868b;
-            padding: 30px 0;
+        .cascade-track {
+            position: relative;
+            width: 100%;
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 14px;
+            padding: 18px calc(50% - 105px);
+            align-items: center;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
         }
+        .cascade-track::-webkit-scrollbar { display: none; }
+        .cascade-item {
+            flex: 0 0 210px;
+            width: 210px;
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+            background: white;
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+            transform: scale(0.85);
+            opacity: 0.6;
+            cursor: pointer;
+            border: 2px solid transparent;
+            user-select: none;
+        }
+        .cascade-item.center-active {
+            transform: scale(1.04);
+            opacity: 1;
+            border-color: var(--primary);
+            box-shadow: 0 10px 24px rgba(26,115,232,0.25);
+        }
+        .cascade-item img { width: 100%; height: 145px; object-fit: cover; border-radius: 10px; background: #f1f3f4; pointer-events: none; }
+        .fam-tag {
+            display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.74rem;
+            font-weight: 700; color: white; margin-bottom: 8px; text-transform: uppercase;
+        }
+        .fam-Limpieza { background: #0288d1; }
+        .fam-Alimentos { background: #2e7d32; }
+        .fam-Snacks { background: #ef6c00; }
+        .fam-Bebidas { background: #6a1b9a; }
+        .fam-Cuidado { background: #c2185b; }
+        .fam-Otros { background: #546e7a; }
+        .cascade-counter { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+        .cascade-detail-footer { background: white; border-radius: 14px; padding: 16px; margin-top: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); text-align: center; }
+
+        /* Tablas & KPI */
+        .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .kpi-card { background: #e8f0fe; padding: 14px; border-radius: 10px; text-align: center; }
+        .kpi-card span { font-size: 0.8rem; color: var(--muted); display: block; }
+        .kpi-card strong { font-size: 1.25rem; color: var(--primary); }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { padding: 10px 6px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+        th { background: #f8f9fa; color: var(--muted); }
+        .thumb { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; background: #eee; }
+        .low-stock-row { background-color: #fce8e6; }
+        .low-stock-num { color: var(--danger); font-weight: bold; }
+        .match-card { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; cursor: pointer; background: #f8f9fa; }
     </style>
 </head>
 <body>
 
+<div id="pinOverlay">
+    <div class="pin-box">
+        <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+        <h2 style="font-size:1.2rem;">Acceso al Inventario</h2>
+        <p style="font-size:0.85rem; opacity:0.85; margin-top:4px;">Ingresa tu PIN de 4 dígitos</p>
+        <div class="pin-dots">
+            <div class="pin-dot" id="dot0"></div>
+            <div class="pin-dot" id="dot1"></div>
+            <div class="pin-dot" id="dot2"></div>
+            <div class="pin-dot" id="dot3"></div>
+        </div>
+        <p id="pinError" style="color:#ffccbc; font-size:0.82rem; min-height:18px; margin-bottom:10px;"></p>
+        <div class="pin-pad">
+            <button class="pin-key" onclick="pressPin('1')">1</button>
+            <button class="pin-key" onclick="pressPin('2')">2</button>
+            <button class="pin-key" onclick="pressPin('3')">3</button>
+            <button class="pin-key" onclick="pressPin('4')">4</button>
+            <button class="pin-key" onclick="pressPin('5')">5</button>
+            <button class="pin-key" onclick="pressPin('6')">6</button>
+            <button class="pin-key" onclick="pressPin('7')">7</button>
+            <button class="pin-key" onclick="pressPin('8')">8</button>
+            <button class="pin-key" onclick="pressPin('9')">9</button>
+            <button class="pin-key" style="font-size:0.9rem;" onclick="clearPin()">Borrar</button>
+            <button class="pin-key" onclick="pressPin('0')">0</button>
+            <button class="pin-key" onclick="backPin()">⌫</button>
+        </div>
+    </div>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<nav class="drawer" id="sideDrawer">
+    <div class="drawer-header">
+        <h2 style="font-size:1.1rem;">Menú Principal</h2>
+        <p style="font-size:0.8rem; opacity:0.85; margin-top:3px;">Control de Inventario GT</p>
+    </div>
+    <button class="drawer-item active" id="nav-register" onclick="switchView('register')">
+        <span>📷 Registro y Venta Rápida</span>
+    </button>
+    <button class="drawer-item" id="nav-catalog" onclick="switchView('catalog')">
+        <span>🎠 Catálogo Cascada Visual</span>
+    </button>
+    <button class="drawer-item" id="nav-finance" onclick="switchView('finance')">
+        <span>💰 Resumen Financiero e Inv.</span>
+    </button>
+    <button class="drawer-item" id="nav-alerts" onclick="switchView('alerts')">
+        <span>⚠️ Alertas Stock Bajo</span>
+        <span class="alert-pill" id="menuAlertCount">0</span>
+    </button>
+    <button class="drawer-item" onclick="exportarCSV()">
+        <span>📥 Exportar a Excel (.csv)</span>
+    </button>
+    <button class="drawer-item" onclick="bloquearApp()" style="margin-top:auto; color:var(--danger);">
+        <span>🔒 Bloquear Pantalla</span>
+    </button>
+</nav>
+
 <header>
+    <button class="menu-btn" onclick="toggleDrawer(true)" title="Abrir menú">☰</button>
     <div>
-        <h1 id="headerTitle">Registro de Productos</h1>
+        <h1 id="headerTitle">Registro y Venta Rápida</h1>
         <span id="syncStatus" class="sync-badge">🟡 Conectando a la nube...</span>
     </div>
-    <button class="menu-btn" id="toggleViewBtn" title="Ver Inventario General">☰</button>
 </header>
 
-<div class="container" id="scannerView">
+<div class="container" id="view-register">
     <div class="card">
-        <div id="scannerContainer" class="scanner-box hidden">
+        <div id="cameraContainer" class="scanner-box hidden">
             <video id="videoPreview" playsinline autoplay muted></video>
-            <div id="barcodeLine" class="scan-line"></div>
-            <div id="visualGuide" class="visual-guide hidden"></div>
+            <div id="scanLine" class="scan-line"></div>
         </div>
 
-        <div class="action-grid" id="cameraButtonsGrid">
-            <button class="btn btn-scan" id="startScanBtn" onclick="iniciarEscaner()">📷 Código Barras</button>
-            <button class="btn btn-visual" id="startVisualBtn" onclick="iniciarBusquedaVisual()">🔍 Buscar Imagen</button>
+        <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="iniciarCamara('barcode')">📷 Escanear Código</button>
+            <button type="button" class="btn btn-purple" onclick="iniciarCamara('visual')">🔍 Buscar por Foto</button>
         </div>
+        <button type="button" class="btn btn-success hidden" id="btnCaptureMatch" onclick="compararImagenCamara()">📸 Identificar Producto</button>
+        <button type="button" class="btn btn-danger hidden" id="btnStopCam" onclick="detenerCamara()">⏹ Cerrar Cámara</button>
+        <p id="camStatus" style="font-size:0.84rem; color:var(--primary); text-align:center; margin-bottom:8px;"></p>
 
-        <button class="btn btn-capture-match hidden" id="captureVisualBtn" onclick="identificarProductoVisual()">📸 Identificar este Producto</button>
-        <button class="btn btn-stop hidden" id="stopScanBtn" onclick="detenerEscaner()">⏹ Detener Cámara</button>
-        
-        <p class="status-msg" id="scanStatus"></p>
-
-        <div id="visualMatchesPanel" class="matches-panel hidden">
-            <h3>Coincidencias visuales encontradas (toca para cargar):</h3>
-            <div id="visualMatchesList"></div>
-        </div>
-
+        <div id="visualMatchesBox" class="hidden" style="margin-bottom:12px;"></div>
         <div id="existingAlert" class="badge-info"></div>
+
+        <div id="quickSaleBox" class="hidden" style="background:#fef7e0; border:1px solid #f29900; padding:12px; border-radius:10px; margin-bottom:14px;">
+            <label style="color:#b06000; margin-bottom:6px;">🛒 Salida / Venta Rápida</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input type="number" id="saleQtyInput" min="1" value="1" style="width:90px;">
+                <button type="button" class="btn btn-warning" style="margin:0;" onclick="registrarVentaRapida()">Descontar Venta</button>
+            </div>
+        </div>
 
         <form id="productForm" onsubmit="guardarProducto(event)">
             <div class="form-group">
-                <label>Foto de Presentación del Producto</label>
+                <label>Foto de Presentación</label>
                 <div class="photo-preview-box">
-                    <img id="productPhotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='1.5'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E" alt="Vista previa">
-                    <div style="flex:1;">
-                        <input type="file" id="productPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoProducto(event)">
-                        <button type="button" class="btn btn-photo" style="margin-bottom:4px;" onclick="document.getElementById('productPhotoInput').click()">📸 Tomar / Subir Foto</button>
-                        <small style="color:#5f6368; font-size:0.75rem; display:block;">Se guarda para buscar luego por imagen.</small>
+                    <img id="productPhotoPreview" class="hidden" alt="Vista previa">
+                    <div>
+                        <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoSubida(event)">
+                        <button type="button" class="btn btn-outline" style="margin:0; padding:8px;" onclick="document.getElementById('photoInput').click()">📸 Tomar / Elegir Foto</button>
                     </div>
                 </div>
             </div>
 
             <div class="form-group">
                 <label for="barcode">Código de Barras</label>
-                <input type="text" id="barcode" placeholder="Escanea, busca por foto o ingresa código" required oninput="buscarEnInventarioLocal()">
+                <input type="text" id="barcode" placeholder="Escanea o escribe el código" required oninput="buscarEnInventario()">
             </div>
 
             <div class="form-group">
-                <label for="productName">Nombre del Producto (Editable)</label>
-                <input type="text" id="productName" placeholder="Escribe el nombre del producto" required>
+                <label for="productFamily">Familia / Categoría</label>
+                <select id="productFamily">
+                    <option value="Limpieza">Limpieza</option>
+                    <option value="Alimentos">Alimentos</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Bebidas">Bebidas</option>
+                    <option value="Cuidado">Cuidado Personal</option>
+                    <option value="Otros" selected>Otros</option>
+                </select>
             </div>
 
             <div class="form-group">
-                <label for="productSize">Tamaño (Se agregará al nombre)</label>
-                <select id="productSize" onchange="buscarEnInventarioLocal()">
+                <label for="productName">Nombre del Producto</label>
+                <input type="text" id="productName" placeholder="Ej. Jabón Líquido" required>
+            </div>
+
+            <div class="form-group">
+                <label for="productSize">Tamaño</label>
+                <select id="productSize" onchange="buscarEnInventario()">
                     <option value="Pequeño">Pequeño</option>
                     <option value="Mediano" selected>Mediano</option>
                     <option value="Grande">Grande</option>
@@ -424,39 +324,76 @@
             </div>
 
             <div class="form-group">
-                <label for="productPrice">Precio Unitario (Q - Quetzales)</label>
+                <label for="productPrice">Precio Unitario (Q)</label>
                 <input type="number" id="productPrice" step="0.01" min="0" placeholder="0.00" required>
             </div>
 
             <div class="form-group">
-                <label for="productQty">Cantidad Existente a Confirmar</label>
+                <label for="productQty">Existencia Actual</label>
                 <input type="number" id="productQty" min="0" value="1" required>
             </div>
 
-            <button type="submit" class="btn btn-save">💾 Guardar Información</button>
+            <button type="submit" class="btn btn-success">💾 Guardar en Nube</button>
         </form>
     </div>
 </div>
 
-<div class="container hidden" id="inventoryView">
-    <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h2 style="font-size:1.1rem;">Existencias por Línea</h2>
-            <button onclick="limpiarInventario()" style="background:none; border:none; color:#d93025; font-size:0.85rem; cursor:pointer;">Borrar Todo</button>
-        </div>
-        <p style="font-size:0.85rem; color:#5f6368; margin-bottom:10px;">Toca un producto para editarlo o actualizar existencias.</p>
-        
-        <input type="text" id="searchInventoryInput" placeholder="🔎 Filtrar por código o nombre..." oninput="renderizarInventarioGeneral()" style="margin-bottom:10px; padding:10px; font-size:0.9rem;">
-
-        <div id="inventoryTableContainer"></div>
+<div class="container hidden" id="view-catalog">
+    <div class="family-chips" id="familyFilterChips">
+        <button class="chip active" onclick="filtrarCatalogo('Todas', this)">Todas</button>
+        <button class="chip" onclick="filtrarCatalogo('Limpieza', this)">Limpieza</button>
+        <button class="chip" onclick="filtrarCatalogo('Alimentos', this)">Alimentos</button>
+        <button class="chip" onclick="filtrarCatalogo('Snacks', this)">Snacks</button>
+        <button class="chip" onclick="filtrarCatalogo('Bebidas', this)">Bebidas</button>
+        <button class="chip" onclick="filtrarCatalogo('Cuidado', this)">Cuidado Personal</button>
+        <button class="chip" onclick="filtrarCatalogo('Otros', this)">Otros</button>
+    </div>
+    <div class="carousel-wrapper">
+        <button type="button" class="nav-arrow nav-prev" id="btnPrevCascade" onclick="moverCascada(-1)" title="Anterior">‹</button>
+        <div class="cascade-track" id="cascadeTrack"></div>
+        <button type="button" class="nav-arrow nav-next" id="btnNextCascade" onclick="moverCascada(1)" title="Siguiente">›</button>
+    </div>
+    <div class="cascade-counter" id="cascadeCounter"></div>
+    <div class="cascade-detail-footer" id="cascadeFooter">
+        <p style="color:var(--muted);">Desliza las imágenes para explorar tus productos.</p>
     </div>
 </div>
 
-<canvas id="workCanvas" class="hidden"></canvas>
+<div class="container hidden" id="view-finance">
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span>Valor Total Inventario</span>
+            <strong id="kpiTotalMoney">Q0.00</strong>
+        </div>
+        <div class="kpi-card">
+            <span>Unidades en Tienda</span>
+            <strong id="kpiTotalUnits">0</strong>
+        </div>
+    </div>
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="font-size:1.05rem;">Inventario General</h2>
+            <button class="btn btn-outline" style="width:auto; padding:6px 12px; margin:0; font-size:0.82rem;" onclick="exportarCSV()">📥 Excel</button>
+        </div>
+        <input type="text" id="searchTableInput" placeholder="🔎 Buscar por código, nombre o familia..." oninput="renderizarTablaGeneral()" style="margin-bottom:10px;">
+        <div id="generalTableContainer"></div>
+    </div>
+</div>
+
+<div class="container hidden" id="view-alerts">
+    <div class="card">
+        <h2 style="font-size:1.05rem; color:var(--danger); margin-bottom:6px;">⚠️ Productos por Agotarse (≤ 3 unidades)</h2>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Toca un producto para actualizar su existencia al surtir.</p>
+        <div id="alertsTableContainer"></div>
+    </div>
+</div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const APP_PIN = "1234"; // Cambia aquí tus 4 dígitos si deseas otro PIN
+    const LOW_STOCK_LIMIT = 3;
 
     const firebaseConfig = {
         apiKey: "AIzaSyBfyGKd7pftSoOhr2BI7Pb4oCvdUWs3wcU",
@@ -472,484 +409,574 @@
     const db = getDatabase(app);
     const inventarioRef = ref(db, 'inventario');
 
-    const PLACEHOLDER_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='1.5'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E";
-
+    let inventarioCache = [];
+    let currentPinInput = "";
+    let currentPhotoBase64 = "";
     let videoStream = null;
     let scanInterval = null;
-    let isScanning = false;
-    let cameraMode = null;
-    let inventarioCache = [];
-    let currentPhotoBase64 = "";
-    let currentVisualSignature = null;
+    let isCameraActive = false;
+    let selectedFamilyFilter = "Todas";
+    let filteredCatalogItems = [];
+    let activeCenterIdx = 0;
+    let activeCenterItem = null;
+    let scrollRafId = null;
 
-    const toggleViewBtn = document.getElementById('toggleViewBtn');
-    const scannerView = document.getElementById('scannerView');
-    const inventoryView = document.getElementById('inventoryView');
-    const headerTitle = document.getElementById('headerTitle');
-    const syncStatus = document.getElementById('syncStatus');
+    // --- PIN ---
+    window.pressPin = function(digit) {
+        if (currentPinInput.length >= 4) return;
+        currentPinInput += digit;
+        actualizarPuntosPin();
+        if (currentPinInput.length === 4) {
+            if (currentPinInput === APP_PIN) {
+                document.getElementById('pinOverlay').classList.add('hidden');
+                sessionStorage.setItem('inv_unlocked', '1');
+                currentPinInput = "";
+                actualizarPuntosPin();
+            } else {
+                document.getElementById('pinError').textContent = "PIN incorrecto. Intenta de nuevo.";
+                setTimeout(() => { currentPinInput = ""; actualizarPuntosPin(); }, 400);
+            }
+        }
+    };
+    window.backPin = function() { currentPinInput = currentPinInput.slice(0, -1); actualizarPuntosPin(); };
+    window.clearPin = function() { currentPinInput = ""; document.getElementById('pinError').textContent = ""; actualizarPuntosPin(); };
+    function actualizarPuntosPin() {
+        for (let i = 0; i < 4; i++) document.getElementById('dot' + i).classList.toggle('filled', i < currentPinInput.length);
+    }
+    window.bloquearApp = function() {
+        toggleDrawer(false);
+        sessionStorage.removeItem('inv_unlocked');
+        clearPin();
+        document.getElementById('pinOverlay').classList.remove('hidden');
+    };
+    if (sessionStorage.getItem('inv_unlocked') === '1') document.getElementById('pinOverlay').classList.add('hidden');
 
+    // --- MENÚ Y VISTAS ---
+    window.toggleDrawer = function(open) {
+        document.getElementById('sideDrawer').classList.toggle('open', open);
+        document.getElementById('drawerBackdrop').style.display = open ? 'block' : 'none';
+    };
+    window.switchView = function(viewName) {
+        detenerCamara();
+        toggleDrawer(false);
+        ['register', 'catalog', 'finance', 'alerts'].forEach(v => {
+            document.getElementById('view-' + v).classList.add('hidden');
+            const navBtn = document.getElementById('nav-' + v);
+            if (navBtn) navBtn.classList.remove('active');
+        });
+        document.getElementById('view-' + viewName).classList.remove('hidden');
+        const activeBtn = document.getElementById('nav-' + viewName);
+        if (activeBtn) activeBtn.classList.add('active');
+
+        const titles = {
+            register: 'Registro y Venta Rápida',
+            catalog: 'Catálogo Visual Cascada',
+            finance: 'Resumen Financiero e Inv.',
+            alerts: 'Alertas de Stock Bajo'
+        };
+        document.getElementById('headerTitle').textContent = titles[viewName];
+
+        if (viewName === 'catalog') {
+            renderizarCatalogoCascada(true);
+        }
+        if (viewName === 'finance') renderizarTablaGeneral();
+        if (viewName === 'alerts') renderizarAlertasStock();
+    };
+
+    // --- FIREBASE ---
     onValue(inventarioRef, (snapshot) => {
         const data = snapshot.val();
         inventarioCache = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : [];
-        syncStatus.textContent = "🟢 Sincronizado en la nube";
-        
-        if (!inventoryView.classList.contains('hidden')) {
-            renderizarInventarioGeneral();
-        }
-    }, (error) => {
-        console.error(error);
-        syncStatus.textContent = "🔴 Error de conexión";
+        document.getElementById('syncStatus').textContent = "🟢 Sincronizado en la nube";
+        actualizarContadoresGlobales();
+        if (!document.getElementById('view-catalog').classList.contains('hidden')) renderizarCatalogoCascada(false);
+        if (!document.getElementById('view-finance').classList.contains('hidden')) renderizarTablaGeneral();
+        if (!document.getElementById('view-alerts').classList.contains('hidden')) renderizarAlertasStock();
+    }, () => {
+        document.getElementById('syncStatus').textContent = "🔴 Sin conexión";
     });
 
-    toggleViewBtn.addEventListener('click', () => {
-        if (isScanning) detenerEscaner();
-        
-        const isInventoryHidden = inventoryView.classList.contains('hidden');
-        if (isInventoryHidden) {
-            scannerView.classList.add('hidden');
-            inventoryView.classList.remove('hidden');
-            headerTitle.textContent = 'Inventario General';
-            toggleViewBtn.innerHTML = '✕';
-            renderizarInventarioGeneral();
-        } else {
-            inventoryView.classList.add('hidden');
-            scannerView.classList.remove('hidden');
-            headerTitle.textContent = 'Registro de Productos';
-            toggleViewBtn.innerHTML = '☰';
-        }
-    });
-
-    function calcularFirmaVisual(sourceElement, isVideo = false) {
-        const canvas = document.getElementById('workCanvas');
-        const ctx = canvas.getContext('2d');
-        const size = 16;
-        canvas.width = size;
-        canvas.height = size;
-
-        if (isVideo) {
-            const vw = sourceElement.videoWidth;
-            const vh = sourceElement.videoHeight;
-            const sx = vw * 0.2;
-            const sy = vh * 0.15;
-            const sw = vw * 0.6;
-            const sh = vh * 0.7;
-            ctx.drawImage(sourceElement, sx, sy, sw, sh, 0, 0, size, size);
-        } else {
-            ctx.drawImage(sourceElement, 0, 0, size, size);
-        }
-
-        const imgData = ctx.getImageData(0, 0, size, size).data;
-        const firma = [];
-        for (let i = 0; i < imgData.length; i += 4) {
-            firma.push(imgData[i], imgData[i + 1], imgData[i + 2]);
-        }
-        return firma;
+    function actualizarContadoresGlobales() {
+        let totalMoney = 0, totalUnits = 0, lowCount = 0;
+        inventarioCache.forEach(item => {
+            const q = parseInt(item.qty || 0);
+            const p = parseFloat(item.price || 0);
+            totalUnits += q;
+            totalMoney += (q * p);
+            if (q <= LOW_STOCK_LIMIT) lowCount++;
+        });
+        document.getElementById('kpiTotalMoney').textContent = `Q${totalMoney.toFixed(2)}`;
+        document.getElementById('kpiTotalUnits').textContent = totalUnits;
+        document.getElementById('menuAlertCount').textContent = lowCount;
     }
 
-    function calcularSimilitud(firmaA, firmaB) {
-        if (!firmaA || !firmaB || firmaA.length !== firmaB.length) return 0;
-        let diffSum = 0;
-        const maxDiff = firmaA.length * 255;
-        for (let i = 0; i < firmaA.length; i++) {
-            diffSum += Math.abs(firmaA[i] - firmaB[i]);
-        }
-        const similarity = Math.max(0, 100 - (diffSum / maxDiff) * 100);
-        return Math.round(similarity);
-    }
-
-    window.procesarFotoProducto = function(event) {
+    // --- FOTOS & HUELLA VISUAL ---
+    window.procesarFotoSubida = function(event) {
         const file = event.target.files[0];
         if (!file) return;
-
         const reader = new FileReader();
         reader.onload = function(e) {
             const img = new Image();
             img.onload = function() {
-                const canvas = document.getElementById('workCanvas');
-                const ctx = canvas.getContext('2d');
-                const maxDim = 220;
-                let w = img.width;
-                let h = img.height;
-
-                if (w > h) {
-                    if (w > maxDim) { h *= maxDim / w; w = maxDim; }
-                } else {
-                    if (h > maxDim) { w *= maxDim / h; h = maxDim; }
-                }
-
-                canvas.width = w;
-                canvas.height = h;
-                ctx.drawImage(img, 0, 0, w, h);
-
-                currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
-                document.getElementById('productPhotoPreview').src = currentPhotoBase64;
-                currentVisualSignature = calcularFirmaVisual(img, false);
+                const canvas = document.createElement('canvas');
+                const maxDim = 240;
+                let w = img.width, h = img.height;
+                if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
+                else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
+                canvas.width = w; canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.65);
+                const prev = document.getElementById('productPhotoPreview');
+                prev.src = currentPhotoBase64;
+                prev.classList.remove('hidden');
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     };
 
-    async function abrirCamaraBase(modo) {
-        const statusMsg = document.getElementById('scanStatus');
+    function calcularFirmaVisual(sourceElement) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 16; canvas.height = 16;
+        canvas.getContext('2d').drawImage(sourceElement, 0, 0, 16, 16);
+        const data = canvas.getContext('2d').getImageData(0, 0, 16, 16).data;
+        const sig = [];
+        for (let i = 0; i < data.length; i += 4) {
+            sig.push(Math.round(data[i]/16), Math.round(data[i+1]/16), Math.round(data[i+2]/16));
+        }
+        return sig;
+    }
+
+    function obtenerFirmaDesdeBase64(b64) {
+        return new Promise((resolve) => {
+            if (!b64) return resolve(null);
+            const img = new Image();
+            img.onload = () => resolve(calcularFirmaVisual(img));
+            img.onerror = () => resolve(null);
+            img.src = b64;
+        });
+    }
+
+    // --- CÁMARA ---
+    window.iniciarCamara = async function(mode) {
+        detenerCamara();
         const video = document.getElementById('videoPreview');
-        const container = document.getElementById('scannerContainer');
-
-        detenerEscaner();
-        document.getElementById('visualMatchesPanel').classList.add('hidden');
-
+        const status = document.getElementById('camStatus');
         try {
-            videoStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'environment' }
-            });
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
             video.srcObject = videoStream;
             await video.play();
+            isCameraActive = true;
+            document.getElementById('cameraContainer').classList.remove('hidden');
+            document.getElementById('btnStopCam').classList.remove('hidden');
 
-            cameraMode = modo;
-            isScanning = true;
-            container.classList.remove('hidden');
-            document.getElementById('cameraButtonsGrid').classList.add('hidden');
-            document.getElementById('stopScanBtn').classList.remove('hidden');
-
-            if (modo === 'barcode') {
-                document.getElementById('barcodeLine').classList.remove('hidden');
-                document.getElementById('visualGuide').classList.add('hidden');
-                document.getElementById('captureVisualBtn').classList.add('hidden');
-                statusMsg.textContent = "Apunta la cámara al código de barras...";
-            } else {
-                document.getElementById('barcodeLine').classList.add('hidden');
-                document.getElementById('visualGuide').classList.remove('hidden');
-                document.getElementById('captureVisualBtn').classList.remove('hidden');
-                statusMsg.textContent = "Encuadra el producto dentro del recuadro y presiona Identificar.";
-            }
-            return true;
-        } catch (err) {
-            statusMsg.textContent = "Error al acceder a la cámara. Asegúrate de dar permisos y abrir en HTTPS.";
-            detenerEscaner();
-            return false;
-        }
-    }
-
-    window.iniciarEscaner = async function() {
-        const statusMsg = document.getElementById('scanStatus');
-        const video = document.getElementById('videoPreview');
-
-        if (!('BarcodeDetector' in window)) {
-            statusMsg.textContent = "⚠️ Tu navegador no soporta escáner de barras nativo. Usa 'Buscar Imagen' o ingresa el código.";
-            return;
-        }
-
-        const ok = await abrirCamaraBase('barcode');
-        if (!ok) return;
-
-        const barcodeDetector = new BarcodeDetector({
-            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']
-        });
-
-        scanInterval = setInterval(async () => {
-            if (!isScanning || cameraMode !== 'barcode' || video.readyState !== video.HAVE_ENOUGH_DATA) return;
-            try {
-                const barcodes = await barcodeDetector.detect(video);
-                if (barcodes.length > 0) {
-                    const code = barcodes[0].rawValue;
-                    onScanSuccess(code);
+            if (mode === 'barcode') {
+                document.getElementById('scanLine').classList.remove('hidden');
+                if (!('BarcodeDetector' in window)) {
+                    status.textContent = "⚠️ Escáner nativo no disponible aquí. Usa Buscar por Foto o escribe el código.";
+                    return;
                 }
-            } catch (err) {
-                console.error(err);
+                status.textContent = "Apunta al código de barras...";
+                const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39'] });
+                scanInterval = setInterval(async () => {
+                    if (!isCameraActive || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+                    const codes = await detector.detect(video);
+                    if (codes.length > 0) {
+                        detenerCamara();
+                        document.getElementById('barcode').value = codes[0].rawValue;
+                        buscarEnInventario();
+                        status.textContent = "✅ Código detectado.";
+                    }
+                }, 300);
+            } else {
+                document.getElementById('scanLine').classList.add('hidden');
+                document.getElementById('btnCaptureMatch').classList.remove('hidden');
+                status.textContent = "Enfoca el empaque del producto y presiona Identificar.";
             }
-        }, 300);
-    };
-
-    window.iniciarBusquedaVisual = async function() {
-        const productosConFoto = inventarioCache.filter(item => item.signature && item.signature.length > 0);
-        if (productosConFoto.length === 0) {
-            document.getElementById('scanStatus').textContent = "ℹ️ Aún no tienes productos con foto guardada. Registra uno primero con su foto.";
-            return;
+        } catch (err) {
+            status.textContent = "❌ No se pudo abrir la cámara. Verifica los permisos.";
         }
-        await abrirCamaraBase('visual');
     };
 
-    window.identificarProductoVisual = function() {
+    window.detenerCamara = function() {
+        isCameraActive = false;
+        if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+        if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+        document.getElementById('cameraContainer').classList.add('hidden');
+        document.getElementById('btnStopCam').classList.add('hidden');
+        document.getElementById('btnCaptureMatch').classList.add('hidden');
+    };
+
+    window.compararImagenCamara = async function() {
         const video = document.getElementById('videoPreview');
-        if (!isScanning || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+        const matchesBox = document.getElementById('visualMatchesBox');
+        const camSig = calcularFirmaVisual(video);
+        detenerCamara();
 
-        const firmaCapturada = calcularFirmaVisual(video, true);
-        detenerEscaner();
-
-        const candidatos = inventarioCache
-            .filter(item => item.signature && item.signature.length > 0)
-            .map(item => ({
-                producto: item,
-                score: calcularSimilitud(firmaCapturada, item.signature)
-            }))
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 4);
-
-        const panel = document.getElementById('visualMatchesPanel');
-        const list = document.getElementById('visualMatchesList');
-        list.innerHTML = "";
-
-        if (candidatos.length === 0) {
-            document.getElementById('scanStatus').textContent = "No se encontraron coincidencias visuales.";
+        const conFoto = inventarioCache.filter(item => item.photo);
+        if (conFoto.length === 0) {
+            document.getElementById('camStatus').textContent = "Aún no tienes productos con foto guardada.";
             return;
         }
 
-        candidatos.forEach(({ producto, score }) => {
-            const div = document.createElement('div');
-            div.className = 'match-item';
-            div.innerHTML = `
-                <img src="${producto.photo || PLACEHOLDER_IMG}" alt="Foto">
-                <div class="match-info">
-                    <strong>${producto.barcode} - ${producto.displayName}</strong><br>
-                    <span>Precio: Q${parseFloat(producto.price).toFixed(2)} | Existencia: ${producto.qty}</span>
+        const resultados = [];
+        for (const item of conFoto) {
+            const sig = await obtenerFirmaDesdeBase64(item.photo);
+            if (!sig) continue;
+            let diff = 0;
+            for (let i = 0; i < camSig.length; i++) diff += Math.abs(camSig[i] - sig[i]);
+            const similitud = Math.max(0, Math.round((1 - diff / (camSig.length * 16)) * 100));
+            resultados.push({ item, similitud });
+        }
+        resultados.sort((a, b) => b.similitud - a.similitud);
+        const top = resultados.slice(0, 3);
+
+        matchesBox.classList.remove('hidden');
+        matchesBox.innerHTML = `<p style="font-size:0.85rem; font-weight:600;">Coincidencias visuales (toca para cargar):</p>` +
+            top.map(r => `
+                <div class="match-card" onclick='cargarProductoEnFormulario(${JSON.stringify(r.item.barcode)}, ${JSON.stringify(r.item.size)})'>
+                    <img src="${r.item.photo}" class="thumb">
+                    <div style="flex:1;">
+                        <div style="font-weight:600; font-size:0.9rem;">${r.item.barcode} - ${r.item.displayName}</div>
+                        <div style="font-size:0.8rem; color:var(--muted);">Q${parseFloat(r.item.price).toFixed(2)} | Stock: ${r.item.qty} | Similitud: <b>${r.similitud}%</b></div>
+                    </div>
                 </div>
-                <span class="match-score">${score}%</span>
-            `;
-            div.onclick = () => cargarProductoEnFormulario(producto);
-            list.appendChild(div);
-        });
-
-        panel.classList.remove('hidden');
-        document.getElementById('scanStatus').textContent = "🔍 Selecciona la presentación que coincide con tu producto:";
+            `).join('');
     };
 
-    window.cargarProductoEnFormulario = function(producto) {
-        document.getElementById('barcode').value = producto.barcode;
-        document.getElementById('productSize').value = producto.size;
-        document.getElementById('productName').value = producto.name;
-        document.getElementById('productPrice').value = producto.price;
-        document.getElementById('productQty').value = producto.qty;
-
-        currentPhotoBase64 = producto.photo || "";
-        currentVisualSignature = producto.signature || null;
-        document.getElementById('productPhotoPreview').src = currentPhotoBase64 || PLACEHOLDER_IMG;
-
-        document.getElementById('visualMatchesPanel').classList.add('hidden');
-        document.getElementById('scanStatus').textContent = "✅ Producto cargado desde coincidencia visual.";
-        buscarEnInventarioLocal();
+    // --- FORMULARIO & VENTA ---
+    window.cargarProductoEnFormulario = function(barcode, size) {
+        switchView('register');
+        document.getElementById('visualMatchesBox').classList.add('hidden');
+        document.getElementById('barcode').value = barcode;
+        document.getElementById('productSize').value = size;
+        buscarEnInventario();
     };
 
-    window.detenerEscaner = function() {
-        isScanning = false;
-        cameraMode = null;
-        if (scanInterval) {
-            clearInterval(scanInterval);
-            scanInterval = null;
-        }
-        if (videoStream) {
-            videoStream.getTracks().forEach(track => track.stop());
-            videoStream = null;
-        }
-        document.getElementById('scannerContainer').classList.add('hidden');
-        document.getElementById('cameraButtonsGrid').classList.remove('hidden');
-        document.getElementById('captureVisualBtn').classList.add('hidden');
-        document.getElementById('stopScanBtn').classList.add('hidden');
-    };
-
-    function onScanSuccess(decodedText) {
-        detenerEscaner();
-        document.getElementById('barcode').value = decodedText;
-        
-        const encontrado = buscarEnInventarioLocal();
-        if (encontrado) {
-            document.getElementById('scanStatus').textContent = "✅ Producto reconocido de tu inventario.";
-        } else {
-            document.getElementById('productName').value = "";
-            document.getElementById('productPrice').value = "";
-            document.getElementById('productQty').value = 1;
-            currentPhotoBase64 = "";
-            currentVisualSignature = null;
-            document.getElementById('productPhotoPreview').src = PLACEHOLDER_IMG;
-            document.getElementById('scanStatus').textContent = "🆕 Código nuevo. Toma su foto e ingresa sus datos.";
-            document.getElementById('productName').focus();
-        }
-    }
-
-    window.buscarEnInventarioLocal = function() {
+    window.buscarEnInventario = function() {
         const code = document.getElementById('barcode').value.trim();
         const size = document.getElementById('productSize').value;
         const alertBox = document.getElementById('existingAlert');
+        const saleBox = document.getElementById('quickSaleBox');
 
-        if (!code) {
-            alertBox.style.display = 'none';
-            return false;
-        }
+        if (!code) { alertBox.style.display = 'none'; saleBox.classList.add('hidden'); return false; }
 
         const exacto = inventarioCache.find(item => item.barcode === code && item.size === size);
-
         if (exacto) {
             document.getElementById('productName').value = exacto.name;
+            document.getElementById('productFamily').value = exacto.family || 'Otros';
             document.getElementById('productPrice').value = exacto.price;
             document.getElementById('productQty').value = exacto.qty;
-
-            if (exacto.photo && !currentPhotoBase64) {
+            if (exacto.photo) {
                 currentPhotoBase64 = exacto.photo;
-                currentVisualSignature = exacto.signature || null;
-                document.getElementById('productPhotoPreview').src = exacto.photo;
+                const prev = document.getElementById('productPhotoPreview');
+                prev.src = exacto.photo;
+                prev.classList.remove('hidden');
             }
-            
             alertBox.style.display = 'block';
-            alertBox.innerHTML = `📌 <b>Registro encontrado:</b> "${exacto.barcode} - ${exacto.displayName}"<br>Existencia actual: <b>${exacto.qty}</b> | Precio: <b>Q${parseFloat(exacto.price).toFixed(2)}</b>.<br>Modifica los campos para actualizar.`;
+            alertBox.innerHTML = `📌 <b>${exacto.displayName}</b> (${exacto.family || 'Otros'})<br>Stock: <b>${exacto.qty}</b> | Precio: <b>Q${parseFloat(exacto.price).toFixed(2)}</b>`;
+            saleBox.classList.remove('hidden');
             return true;
         }
 
+        saleBox.classList.add('hidden');
         const mismoCodigo = inventarioCache.find(item => item.barcode === code);
         if (mismoCodigo) {
             document.getElementById('productName').value = mismoCodigo.name;
-            document.getElementById('productPrice').value = "";
-            document.getElementById('productQty').value = 1;
-
+            document.getElementById('productFamily').value = mismoCodigo.family || 'Otros';
             alertBox.style.display = 'block';
-            alertBox.innerHTML = `ℹ️ Producto conocido: <b>${mismoCodigo.name}</b>.<br>Registrando nueva variante tamaño <b>${size}</b>.`;
+            alertBox.innerHTML = `ℹ️ Producto conocido: <b>${mismoCodigo.name}</b>. Registrando tamaño <b>${size}</b>.`;
             return true;
         }
-
         alertBox.style.display = 'none';
         return false;
     };
 
+    window.registrarVentaRapida = async function() {
+        const code = document.getElementById('barcode').value.trim();
+        const size = document.getElementById('productSize').value;
+        const vendidas = parseInt(document.getElementById('saleQtyInput').value || 1);
+        const idx = inventarioCache.findIndex(item => item.barcode === code && item.size === size);
+        if (idx === -1) return;
+
+        const actual = parseInt(inventarioCache[idx].qty || 0);
+        if (vendidas <= 0 || vendidas > actual) {
+            alert(`⚠️ Cantidad inválida. Solo hay ${actual} unidades disponibles.`);
+            return;
+        }
+        const totalCobro = vendidas * parseFloat(inventarioCache[idx].price || 0);
+        const nuevoStock = actual - vendidas;
+        const copia = [...inventarioCache];
+        copia[idx] = { ...copia[idx], qty: nuevoStock };
+
+        await set(inventarioRef, copia);
+        alert(`✅ Venta registrada:\nProducto: ${copia[idx].displayName}\nVendidas: ${vendidas}\nTotal a cobrar: Q${totalCobro.toFixed(2)}\nNuevo stock: ${nuevoStock}`);
+        document.getElementById('productQty').value = nuevoStock;
+        buscarEnInventario();
+    };
+
     window.guardarProducto = async function(e) {
         e.preventDefault();
-
         const barcode = document.getElementById('barcode').value.trim();
         const rawName = document.getElementById('productName').value.trim();
+        const family = document.getElementById('productFamily').value;
         const size = document.getElementById('productSize').value;
         const price = parseFloat(document.getElementById('productPrice').value);
         const qty = parseInt(document.getElementById('productQty').value);
 
         const cleanName = rawName.replace(/\s*\((Pequeño|Mediano|Grande)\)$/i, '');
-        const fullNameWithAdjective = `${cleanName} (${size})`;
+        const fullName = `${cleanName} (${size})`;
+        const copia = [...inventarioCache];
+        const idx = copia.findIndex(item => item.barcode === barcode && item.size === size);
 
-        let inventario = [...inventarioCache];
-        const index = inventario.findIndex(item => item.barcode === barcode && item.size === size);
-
-        const existingPhoto = index !== -1 ? (inventario[index].photo || "") : "";
-        const existingSig = index !== -1 ? (inventario[index].signature || null) : null;
-
-        const productoObj = {
-            barcode: barcode,
-            name: cleanName,
-            displayName: fullNameWithAdjective,
-            size: size,
-            price: price,
-            qty: qty,
-            photo: currentPhotoBase64 || existingPhoto,
-            signature: currentVisualSignature || existingSig
+        const obj = {
+            barcode, name: cleanName, displayName: fullName, family, size, price, qty,
+            photo: currentPhotoBase64 || (idx !== -1 ? (copia[idx].photo || "") : "")
         };
+        if (idx !== -1) copia[idx] = obj; else copia.push(obj);
 
-        if (index !== -1) {
-            inventario[index] = productoObj;
-        } else {
-            inventario.push(productoObj);
-        }
+        await set(inventarioRef, copia);
+        alert(`✅ Guardado en la nube:\n${barcode} - ${fullName}\nFamilia: ${family}\nPrecio: Q${price.toFixed(2)} | Stock: ${qty}`);
 
-        try {
-            syncStatus.textContent = "🟡 Guardando en la nube...";
-            await set(inventarioRef, inventario);
-            alert(`✅ Guardado en la nube:
-${barcode} - ${fullNameWithAdjective}
-Cantidad confirmada: ${qty}
-Precio: Q${price.toFixed(2)}`);
-            
-            document.getElementById('productForm').reset();
-            document.getElementById('existingAlert').style.display = 'none';
-            document.getElementById('visualMatchesPanel').classList.add('hidden');
-            document.getElementById('scanStatus').textContent = "";
-            currentPhotoBase64 = "";
-            currentVisualSignature = null;
-            document.getElementById('productPhotoPreview').src = PLACEHOLDER_IMG;
-        } catch (err) {
-            alert("❌ Error al guardar en la nube. Verifica tu conexión a internet.");
-            console.error(err);
-        }
+        document.getElementById('productForm').reset();
+        currentPhotoBase64 = "";
+        document.getElementById('productPhotoPreview').classList.add('hidden');
+        document.getElementById('existingAlert').style.display = 'none';
+        document.getElementById('quickSaleBox').classList.add('hidden');
+        document.getElementById('visualMatchesBox').classList.add('hidden');
     };
 
-    window.limpiarInventario = async function() {
-        if (confirm("⚠️ ¿Estás seguro de borrar TODO el inventario en la nube? Esto afectará a todos los dispositivos.")) {
-            try {
-                await set(inventarioRef, []);
-            } catch (err) {
-                alert("❌ Error al borrar el inventario.");
+    // --- CATÁLOGO VISUAL CASCADA SINCRONIZADO ---
+    const cascadeTrack = document.getElementById('cascadeTrack');
+
+    function sincronizarCentroDesdeScroll() {
+        if (!cascadeTrack || filteredCatalogItems.length === 0) return;
+        const trackRect = cascadeTrack.getBoundingClientRect();
+        const viewportCenter = trackRect.left + (trackRect.width / 2);
+
+        let closestIdx = 0;
+        let minDistance = Infinity;
+
+        const cards = cascadeTrack.querySelectorAll('.cascade-item');
+        cards.forEach((card, idx) => {
+            const rect = card.getBoundingClientRect();
+            const cardCenter = rect.left + (rect.width / 2);
+            const dist = Math.abs(viewportCenter - cardCenter);
+            if (dist < minDistance) {
+                minDistance = dist;
+                closestIdx = idx;
             }
-        }
-    };
-
-    function renderizarInventarioGeneral() {
-        const container = document.getElementById('inventoryTableContainer');
-        const filtro = (document.getElementById('searchInventoryInput')?.value || "").toLowerCase().trim();
-
-        const filtrados = inventarioCache.filter(item => {
-            const texto = `${item.barcode} ${item.displayName}`.toLowerCase();
-            return texto.includes(filtro);
         });
 
-        if (filtrados.length === 0) {
-            container.innerHTML = `<div class="empty-state">${inventarioCache.length === 0 ? "Tu inventario está vacío. Escanea y guarda tu primer producto." : "No hay productos que coincidan con tu búsqueda."}</div>`;
+        cards.forEach((card, idx) => {
+            card.classList.toggle('center-active', idx === closestIdx);
+        });
+
+        if (activeCenterIdx !== closestIdx || !activeCenterItem) {
+            activeCenterIdx = closestIdx;
+            actualizarDetallePieCascada(closestIdx);
+        }
+    }
+
+    cascadeTrack.addEventListener('scroll', () => {
+        if (scrollRafId) cancelAnimationFrame(scrollRafId);
+        scrollRafId = requestAnimationFrame(sincronizarCentroDesdeScroll);
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+        if (!document.getElementById('view-catalog').classList.contains('hidden')) {
+            sincronizarCentroDesdeScroll();
+        }
+    });
+
+    window.filtrarCatalogo = function(fam, btn) {
+        selectedFamilyFilter = fam;
+        document.querySelectorAll('#familyFilterChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        activeCenterIdx = 0;
+        renderizarCatalogoCascada(true);
+    };
+
+    window.renderizarCatalogoCascada = function(resetToStart = false) {
+        const footer = document.getElementById('cascadeFooter');
+        const counter = document.getElementById('cascadeCounter');
+        const prevBtn = document.getElementById('btnPrevCascade');
+        const nextBtn = document.getElementById('btnNextCascade');
+
+        filteredCatalogItems = selectedFamilyFilter === 'Todas'
+            ? inventarioCache
+            : inventarioCache.filter(i => (i.family || 'Otros') === selectedFamilyFilter);
+
+        if (filteredCatalogItems.length === 0) {
+            cascadeTrack.innerHTML = "";
+            counter.textContent = "";
+            prevBtn.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            footer.innerHTML = `<p style="color:var(--muted);">No hay productos registrados en esta familia.</p>`;
+            activeCenterItem = null;
             return;
         }
 
-        const resumenLineas = {};
-        filtrados.forEach(item => {
-            const key = `${item.barcode} - ${item.displayName}`;
-            if (!resumenLineas[key]) {
-                resumenLineas[key] = {
-                    qty: 0,
-                    price: parseFloat(item.price || 0),
-                    photo: item.photo || "",
-                    rawItem: item
-                };
-            }
-            resumenLineas[key].qty += parseInt(item.qty || 0);
-            resumenLineas[key].price = parseFloat(item.price || 0);
-            if (item.photo) resumenLineas[key].photo = item.photo;
-        });
+        prevBtn.classList.toggle('hidden', filteredCatalogItems.length <= 1);
+        nextBtn.classList.toggle('hidden', filteredCatalogItems.length <= 1);
 
-        let html = `
-            <table>
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th style="text-align:right;">Precio</th>
-                        <th style="text-align:right;">Cant.</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-
-        for (const [nombre, datos] of Object.entries(resumenLineas)) {
-            html += `
-                <tr data-barcode="${datos.rawItem.barcode}" data-size="${datos.rawItem.size}">
-                    <td>
-                        <div class="prod-cell">
-                            <img class="prod-thumb" src="${datos.photo || PLACEHOLDER_IMG}" alt="">
-                            <span>${nombre}</span>
-                        </div>
-                    </td>
-                    <td style="text-align:right;">Q${datos.price.toFixed(2)}</td>
-                    <td class="num">${datos.qty}</td>
-                </tr>
-            `;
+        if (resetToStart || activeCenterIdx >= filteredCatalogItems.length) {
+            activeCenterIdx = 0;
         }
 
-        html += `</tbody></table>`;
-        container.innerHTML = html;
+        const placeholderImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150' fill='%23e0e0e0'%3E%3Crect width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23757575' font-family='sans-serif' font-size='14'%3ESin Foto%3C/text%3E%3C/svg%3E";
 
-        container.querySelectorAll('tbody tr').forEach(tr => {
-            tr.addEventListener('click', () => {
-                const bc = tr.getAttribute('data-barcode');
-                const sz = tr.getAttribute('data-size');
-                const prod = inventarioCache.find(p => p.barcode === bc && p.size === sz);
-                if (prod) {
-                    inventoryView.classList.add('hidden');
-                    scannerView.classList.remove('hidden');
-                    headerTitle.textContent = 'Registro de Productos';
-                    toggleViewBtn.innerHTML = '☰';
-                    cargarProductoEnFormulario(prod);
-                }
-            });
+        cascadeTrack.innerHTML = filteredCatalogItems.map((item, idx) => {
+            const fam = item.family || 'Otros';
+            return `
+                <div class="cascade-item ${idx === activeCenterIdx ? 'center-active' : ''}" onclick="centrarTarjetaCascada(${idx}, true)">
+                    <span class="fam-tag fam-${fam}">${fam}</span>
+                    <img src="${item.photo || placeholderImg}" alt="${item.name}">
+                    <div style="font-weight:600; font-size:0.9rem; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>
+                </div>
+            `;
+        }).join('');
+
+        actualizarDetallePieCascada(activeCenterIdx);
+
+        // Posicionar exactamente al centro tras pintar en el DOM
+        requestAnimationFrame(() => {
+            centrarTarjetaCascada(activeCenterIdx, !resetToStart);
+            sincronizarCentroDesdeScroll();
         });
+    };
+
+    window.centrarTarjetaCascada = function(idx, smooth = true) {
+        const cards = cascadeTrack.querySelectorAll('.cascade-item');
+        if (!cards[idx]) return;
+        const targetCard = cards[idx];
+        const targetScrollLeft = targetCard.offsetLeft - (cascadeTrack.clientWidth / 2) + (targetCard.offsetWidth / 2);
+
+        cascadeTrack.scrollTo({
+            left: Math.max(0, targetScrollLeft),
+            behavior: smooth ? 'smooth' : 'auto'
+        });
+
+        activeCenterIdx = idx;
+        cards.forEach((c, i) => c.classList.toggle('center-active', i === idx));
+        actualizarDetallePieCascada(idx);
+    };
+
+    window.moverCascada = function(delta) {
+        if (filteredCatalogItems.length === 0) return;
+        const nextIdx = Math.max(0, Math.min(filteredCatalogItems.length - 1, activeCenterIdx + delta));
+        centrarTarjetaCascada(nextIdx, true);
+    };
+
+    function actualizarDetallePieCascada(idx) {
+        const item = filteredCatalogItems[idx];
+        const footer = document.getElementById('cascadeFooter');
+        const counter = document.getElementById('cascadeCounter');
+        if (!item) return;
+
+        activeCenterItem = item;
+        counter.textContent = `Producto ${idx + 1} de ${filteredCatalogItems.length}`;
+
+        const fam = item.family || 'Otros';
+        const stockColor = item.qty <= LOW_STOCK_LIMIT ? 'var(--danger)' : 'var(--success)';
+
+        footer.innerHTML = `
+            <span class="fam-tag fam-${fam}">Familia: ${fam}</span>
+            <h3 style="font-size:1.05rem; margin:4px 0;">${item.barcode} - ${item.displayName}</h3>
+            <p style="font-size:1.25rem; font-weight:bold; color:var(--primary); margin:4px 0;">Q${parseFloat(item.price).toFixed(2)}</p>
+            <p style="font-size:0.9rem; margin-bottom:12px;">Existencias: <b style="color:${stockColor};">${item.qty} unidades</b></p>
+            <div class="btn-row" style="margin:0;">
+                <button class="btn btn-primary" style="margin:0;" onclick='cargarProductoEnFormulario(${JSON.stringify(item.barcode)}, ${JSON.stringify(item.size)})'>✏️ Editar / Vender</button>
+                <button class="btn btn-warning" style="margin:0;" onclick="ventaRapidaDesdeCatalogo()">🛒 Vender 1 (-1)</button>
+            </div>
+        `;
     }
-    window.renderizarInventarioGeneral = renderizarInventarioGeneral;
+
+    window.ventaRapidaDesdeCatalogo = async function() {
+        if (!activeCenterItem) return;
+        const idx = inventarioCache.findIndex(i => i.barcode === activeCenterItem.barcode && i.size === activeCenterItem.size);
+        if (idx === -1) return;
+        const actual = parseInt(inventarioCache[idx].qty || 0);
+        if (actual <= 0) { alert("⚠️ Producto agotado."); return; }
+        const copia = [...inventarioCache];
+        copia[idx] = { ...copia[idx], qty: actual - 1 };
+        await set(inventarioRef, copia);
+        alert(`✅ Vendida 1 unidad de ${copia[idx].displayName} (Q${parseFloat(copia[idx].price).toFixed(2)}). Quedan ${actual - 1}.`);
+    };
+
+    // --- TABLAS & EXCEL ---
+    window.renderizarTablaGeneral = function() {
+        const container = document.getElementById('generalTableContainer');
+        const q = (document.getElementById('searchTableInput').value || '').toLowerCase();
+        const filtrados = inventarioCache.filter(i =>
+            (i.barcode || '').toLowerCase().includes(q) ||
+            (i.displayName || '').toLowerCase().includes(q) ||
+            (i.family || '').toLowerCase().includes(q)
+        );
+        if (filtrados.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">No se encontraron productos.</p>`;
+            return;
+        }
+        container.innerHTML = `
+            <table>
+                <thead><tr><th>Foto</th><th>Código - Producto</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Cant.</th></tr></thead>
+                <tbody>
+                    ${filtrados.map(item => `
+                        <tr class="${item.qty <= LOW_STOCK_LIMIT ? 'low-stock-row' : ''}" onclick='cargarProductoEnFormulario(${JSON.stringify(item.barcode)}, ${JSON.stringify(item.size)})' style="cursor:pointer;">
+                            <td>${item.photo ? `<img src="${item.photo}" class="thumb">` : '📦'}</td>
+                            <td>
+                                <b>${item.barcode}</b> - ${item.displayName}<br>
+                                <span style="font-size:0.75rem; color:var(--muted);">${item.family || 'Otros'}</span>
+                            </td>
+                            <td style="text-align:right;">Q${parseFloat(item.price).toFixed(2)}</td>
+                            <td style="text-align:right;" class="${item.qty <= LOW_STOCK_LIMIT ? 'low-stock-num' : ''}">${item.qty}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    };
+
+    window.renderizarAlertasStock = function() {
+        const container = document.getElementById('alertsTableContainer');
+        const bajos = inventarioCache.filter(i => parseInt(i.qty || 0) <= LOW_STOCK_LIMIT);
+        if (bajos.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:var(--success); padding:20px;">✅ ¡Todo bien! No tienes productos con stock bajo.</p>`;
+            return;
+        }
+        container.innerHTML = `
+            <table>
+                <thead><tr><th>Código - Producto</th><th>Familia</th><th style="text-align:right;">Quedan</th></tr></thead>
+                <tbody>
+                    ${bajos.map(item => `
+                        <tr class="low-stock-row" onclick='cargarProductoEnFormulario(${JSON.stringify(item.barcode)}, ${JSON.stringify(item.size)})' style="cursor:pointer;">
+                            <td><b>${item.barcode}</b> - ${item.displayName}</td>
+                            <td>${item.family || 'Otros'}</td>
+                            <td style="text-align:right;" class="low-stock-num">${item.qty}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    };
+
+    window.exportarCSV = function() {
+        toggleDrawer(false);
+        if (inventarioCache.length === 0) { alert("No hay datos en el inventario para exportar."); return; }
+        let csv = "\uFEFFCodigo de Barras,Familia,Producto,Tamano,Precio Unitario (Q),Existencias,Valor Total (Q)\n";
+        inventarioCache.forEach(i => {
+            const p = parseFloat(i.price || 0);
+            const q = parseInt(i.qty || 0);
+            csv += `"${i.barcode}","${i.family || 'Otros'}","${i.name}","${i.size}",${p.toFixed(2)},${q},${(p * q).toFixed(2)}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `inventario_gt_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
 </script>
 </body>
 </html>
