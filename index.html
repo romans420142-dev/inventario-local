@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventario Escáner Nube</title>
+    <title>Inventario Escáner y Búsqueda Visual</title>
     <style>
         :root {
             --primary: #1a73e8;
             --primary-dark: #1557b0;
+            --purple: #7b1fa2;
+            --purple-dark: #5c137c;
             --bg: #f4f6f9;
             --card: #ffffff;
             --text: #202124;
@@ -67,7 +69,7 @@
         }
 
         .container {
-            max-width: 500px;
+            max-width: 520px;
             margin: 15px auto;
             padding: 0 15px;
         }
@@ -109,34 +111,74 @@
             pointer-events: none;
         }
 
+        .visual-guide {
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            right: 20%;
+            bottom: 15%;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
         .btn {
             width: 100%;
-            padding: 14px;
+            padding: 13px 10px;
             border: none;
             border-radius: 8px;
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.2s;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .btn-scan {
             background-color: var(--primary);
             color: white;
+            margin-bottom: 0;
         }
-
         .btn-scan:hover { background-color: var(--primary-dark); }
+
+        .btn-visual {
+            background-color: var(--purple);
+            color: white;
+            margin-bottom: 0;
+        }
+        .btn-visual:hover { background-color: var(--purple-dark); }
+
+        .btn-capture-match {
+            background-color: var(--purple);
+            color: white;
+        }
 
         .btn-stop {
             background-color: var(--danger);
             color: white;
         }
 
+        .btn-photo {
+            background-color: #f1f3f4;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
         .btn-save {
             background-color: var(--success);
             color: white;
             margin-top: 10px;
+            font-size: 1rem;
         }
 
         .form-group {
@@ -165,6 +207,25 @@
             border-color: var(--primary);
         }
 
+        .photo-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .photo-preview-box img {
+            width: 68px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #e8eaed;
+            border: 1px solid #dadce0;
+        }
+
         .status-msg {
             font-size: 0.85rem;
             color: var(--primary);
@@ -184,6 +245,59 @@
             line-height: 1.4;
         }
 
+        .matches-panel {
+            background: #f3e5f5;
+            border: 1px solid #ce93d8;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .matches-panel h3 {
+            font-size: 0.9rem;
+            color: var(--purple-dark);
+            margin-bottom: 8px;
+        }
+
+        .match-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            border: 1px solid #e1bee7;
+            transition: transform 0.1s;
+        }
+
+        .match-item:hover {
+            transform: scale(1.01);
+            border-color: var(--purple);
+        }
+
+        .match-item img {
+            width: 48px;
+            height: 48px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .match-info {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+
+        .match-score {
+            background: var(--purple);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 3px 7px;
+            border-radius: 10px;
+        }
+
         .hidden { display: none !important; }
 
         table {
@@ -193,16 +307,40 @@
         }
 
         th, td {
-            padding: 12px 8px;
+            padding: 10px 6px;
             text-align: left;
             border-bottom: 1px solid var(--border);
-            font-size: 0.95rem;
+            font-size: 0.9rem;
+            vertical-align: middle;
         }
 
         th {
             background-color: #f8f9fa;
             color: #5f6368;
             font-weight: 600;
+        }
+
+        tbody tr {
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f3f4;
+        }
+
+        .prod-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prod-thumb {
+            width: 38px;
+            height: 38px;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #e8eaed;
         }
 
         td.num {
@@ -232,19 +370,43 @@
     <div class="card">
         <div id="scannerContainer" class="scanner-box hidden">
             <video id="videoPreview" playsinline autoplay muted></video>
-            <div class="scan-line"></div>
+            <div id="barcodeLine" class="scan-line"></div>
+            <div id="visualGuide" class="visual-guide hidden"></div>
         </div>
 
-        <button class="btn btn-scan" id="startScanBtn" onclick="iniciarEscaner()">📷 Escanear Código de Barras</button>
+        <div class="action-grid" id="cameraButtonsGrid">
+            <button class="btn btn-scan" id="startScanBtn" onclick="iniciarEscaner()">📷 Código Barras</button>
+            <button class="btn btn-visual" id="startVisualBtn" onclick="iniciarBusquedaVisual()">🔍 Buscar Imagen</button>
+        </div>
+
+        <button class="btn btn-capture-match hidden" id="captureVisualBtn" onclick="identificarProductoVisual()">📸 Identificar este Producto</button>
         <button class="btn btn-stop hidden" id="stopScanBtn" onclick="detenerEscaner()">⏹ Detener Cámara</button>
+        
         <p class="status-msg" id="scanStatus"></p>
+
+        <div id="visualMatchesPanel" class="matches-panel hidden">
+            <h3>Coincidencias visuales encontradas (toca para cargar):</h3>
+            <div id="visualMatchesList"></div>
+        </div>
 
         <div id="existingAlert" class="badge-info"></div>
 
         <form id="productForm" onsubmit="guardarProducto(event)">
             <div class="form-group">
+                <label>Foto de Presentación del Producto</label>
+                <div class="photo-preview-box">
+                    <img id="productPhotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='1.5'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E" alt="Vista previa">
+                    <div style="flex:1;">
+                        <input type="file" id="productPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoProducto(event)">
+                        <button type="button" class="btn btn-photo" style="margin-bottom:4px;" onclick="document.getElementById('productPhotoInput').click()">📸 Tomar / Subir Foto</button>
+                        <small style="color:#5f6368; font-size:0.75rem; display:block;">Se guarda para buscar luego por imagen.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
                 <label for="barcode">Código de Barras</label>
-                <input type="text" id="barcode" placeholder="Escanea o ingresa el código" required oninput="buscarEnInventarioLocal()">
+                <input type="text" id="barcode" placeholder="Escanea, busca por foto o ingresa código" required oninput="buscarEnInventarioLocal()">
             </div>
 
             <div class="form-group">
@@ -282,11 +444,15 @@
             <h2 style="font-size:1.1rem;">Existencias por Línea</h2>
             <button onclick="limpiarInventario()" style="background:none; border:none; color:#d93025; font-size:0.85rem; cursor:pointer;">Borrar Todo</button>
         </div>
-        <p style="font-size:0.85rem; color:#5f6368; margin-bottom:10px;">Total de unidades existentes por cada línea de producto.</p>
+        <p style="font-size:0.85rem; color:#5f6368; margin-bottom:10px;">Toca un producto para editarlo o actualizar existencias.</p>
         
+        <input type="text" id="searchInventoryInput" placeholder="🔎 Filtrar por código o nombre..." oninput="renderizarInventarioGeneral()" style="margin-bottom:10px; padding:10px; font-size:0.9rem;">
+
         <div id="inventoryTableContainer"></div>
     </div>
 </div>
+
+<canvas id="workCanvas" class="hidden"></canvas>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -306,10 +472,15 @@
     const db = getDatabase(app);
     const inventarioRef = ref(db, 'inventario');
 
+    const PLACEHOLDER_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='1.5'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E";
+
     let videoStream = null;
     let scanInterval = null;
     let isScanning = false;
+    let cameraMode = null;
     let inventarioCache = [];
+    let currentPhotoBase64 = "";
+    let currentVisualSignature = null;
 
     const toggleViewBtn = document.getElementById('toggleViewBtn');
     const scannerView = document.getElementById('scannerView');
@@ -348,15 +519,84 @@
         }
     });
 
-    window.iniciarEscaner = async function() {
+    function calcularFirmaVisual(sourceElement, isVideo = false) {
+        const canvas = document.getElementById('workCanvas');
+        const ctx = canvas.getContext('2d');
+        const size = 16;
+        canvas.width = size;
+        canvas.height = size;
+
+        if (isVideo) {
+            const vw = sourceElement.videoWidth;
+            const vh = sourceElement.videoHeight;
+            const sx = vw * 0.2;
+            const sy = vh * 0.15;
+            const sw = vw * 0.6;
+            const sh = vh * 0.7;
+            ctx.drawImage(sourceElement, sx, sy, sw, sh, 0, 0, size, size);
+        } else {
+            ctx.drawImage(sourceElement, 0, 0, size, size);
+        }
+
+        const imgData = ctx.getImageData(0, 0, size, size).data;
+        const firma = [];
+        for (let i = 0; i < imgData.length; i += 4) {
+            firma.push(imgData[i], imgData[i + 1], imgData[i + 2]);
+        }
+        return firma;
+    }
+
+    function calcularSimilitud(firmaA, firmaB) {
+        if (!firmaA || !firmaB || firmaA.length !== firmaB.length) return 0;
+        let diffSum = 0;
+        const maxDiff = firmaA.length * 255;
+        for (let i = 0; i < firmaA.length; i++) {
+            diffSum += Math.abs(firmaA[i] - firmaB[i]);
+        }
+        const similarity = Math.max(0, 100 - (diffSum / maxDiff) * 100);
+        return Math.round(similarity);
+    }
+
+    window.procesarFotoProducto = function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.getElementById('workCanvas');
+                const ctx = canvas.getContext('2d');
+                const maxDim = 220;
+                let w = img.width;
+                let h = img.height;
+
+                if (w > h) {
+                    if (w > maxDim) { h *= maxDim / w; w = maxDim; }
+                } else {
+                    if (h > maxDim) { w *= maxDim / h; h = maxDim; }
+                }
+
+                canvas.width = w;
+                canvas.height = h;
+                ctx.drawImage(img, 0, 0, w, h);
+
+                currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                document.getElementById('productPhotoPreview').src = currentPhotoBase64;
+                currentVisualSignature = calcularFirmaVisual(img, false);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    async function abrirCamaraBase(modo) {
         const statusMsg = document.getElementById('scanStatus');
         const video = document.getElementById('videoPreview');
         const container = document.getElementById('scannerContainer');
 
-        if (!('BarcodeDetector' in window)) {
-            statusMsg.textContent = "⚠️ Tu navegador no soporta escáner nativo offline. Usa Chrome en Android o ingresa el código manualmente.";
-            return;
-        }
+        detenerEscaner();
+        document.getElementById('visualMatchesPanel').classList.add('hidden');
 
         try {
             videoStream = await navigator.mediaDevices.getUserMedia({
@@ -365,37 +605,133 @@
             video.srcObject = videoStream;
             await video.play();
 
-            container.classList.remove('hidden');
-            document.getElementById('startScanBtn').classList.add('hidden');
-            document.getElementById('stopScanBtn').classList.remove('hidden');
-            statusMsg.textContent = "Apunta la cámara al código de barras...";
+            cameraMode = modo;
             isScanning = true;
+            container.classList.remove('hidden');
+            document.getElementById('cameraButtonsGrid').classList.add('hidden');
+            document.getElementById('stopScanBtn').classList.remove('hidden');
 
-            const barcodeDetector = new BarcodeDetector({
-                formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']
-            });
-
-            scanInterval = setInterval(async () => {
-                if (!isScanning || video.readyState !== video.HAVE_ENOUGH_DATA) return;
-                try {
-                    const barcodes = await barcodeDetector.detect(video);
-                    if (barcodes.length > 0) {
-                        const code = barcodes[0].rawValue;
-                        onScanSuccess(code);
-                    }
-                } catch (err) {
-                    console.error(err);
-                }
-            }, 300);
-
+            if (modo === 'barcode') {
+                document.getElementById('barcodeLine').classList.remove('hidden');
+                document.getElementById('visualGuide').classList.add('hidden');
+                document.getElementById('captureVisualBtn').classList.add('hidden');
+                statusMsg.textContent = "Apunta la cámara al código de barras...";
+            } else {
+                document.getElementById('barcodeLine').classList.add('hidden');
+                document.getElementById('visualGuide').classList.remove('hidden');
+                document.getElementById('captureVisualBtn').classList.remove('hidden');
+                statusMsg.textContent = "Encuadra el producto dentro del recuadro y presiona Identificar.";
+            }
+            return true;
         } catch (err) {
             statusMsg.textContent = "Error al acceder a la cámara. Asegúrate de dar permisos y abrir en HTTPS.";
             detenerEscaner();
+            return false;
         }
+    }
+
+    window.iniciarEscaner = async function() {
+        const statusMsg = document.getElementById('scanStatus');
+        const video = document.getElementById('videoPreview');
+
+        if (!('BarcodeDetector' in window)) {
+            statusMsg.textContent = "⚠️ Tu navegador no soporta escáner de barras nativo. Usa 'Buscar Imagen' o ingresa el código.";
+            return;
+        }
+
+        const ok = await abrirCamaraBase('barcode');
+        if (!ok) return;
+
+        const barcodeDetector = new BarcodeDetector({
+            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']
+        });
+
+        scanInterval = setInterval(async () => {
+            if (!isScanning || cameraMode !== 'barcode' || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+            try {
+                const barcodes = await barcodeDetector.detect(video);
+                if (barcodes.length > 0) {
+                    const code = barcodes[0].rawValue;
+                    onScanSuccess(code);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }, 300);
+    };
+
+    window.iniciarBusquedaVisual = async function() {
+        const productosConFoto = inventarioCache.filter(item => item.signature && item.signature.length > 0);
+        if (productosConFoto.length === 0) {
+            document.getElementById('scanStatus').textContent = "ℹ️ Aún no tienes productos con foto guardada. Registra uno primero con su foto.";
+            return;
+        }
+        await abrirCamaraBase('visual');
+    };
+
+    window.identificarProductoVisual = function() {
+        const video = document.getElementById('videoPreview');
+        if (!isScanning || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+
+        const firmaCapturada = calcularFirmaVisual(video, true);
+        detenerEscaner();
+
+        const candidatos = inventarioCache
+            .filter(item => item.signature && item.signature.length > 0)
+            .map(item => ({
+                producto: item,
+                score: calcularSimilitud(firmaCapturada, item.signature)
+            }))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 4);
+
+        const panel = document.getElementById('visualMatchesPanel');
+        const list = document.getElementById('visualMatchesList');
+        list.innerHTML = "";
+
+        if (candidatos.length === 0) {
+            document.getElementById('scanStatus').textContent = "No se encontraron coincidencias visuales.";
+            return;
+        }
+
+        candidatos.forEach(({ producto, score }) => {
+            const div = document.createElement('div');
+            div.className = 'match-item';
+            div.innerHTML = `
+                <img src="${producto.photo || PLACEHOLDER_IMG}" alt="Foto">
+                <div class="match-info">
+                    <strong>${producto.barcode} - ${producto.displayName}</strong><br>
+                    <span>Precio: Q${parseFloat(producto.price).toFixed(2)} | Existencia: ${producto.qty}</span>
+                </div>
+                <span class="match-score">${score}%</span>
+            `;
+            div.onclick = () => cargarProductoEnFormulario(producto);
+            list.appendChild(div);
+        });
+
+        panel.classList.remove('hidden');
+        document.getElementById('scanStatus').textContent = "🔍 Selecciona la presentación que coincide con tu producto:";
+    };
+
+    window.cargarProductoEnFormulario = function(producto) {
+        document.getElementById('barcode').value = producto.barcode;
+        document.getElementById('productSize').value = producto.size;
+        document.getElementById('productName').value = producto.name;
+        document.getElementById('productPrice').value = producto.price;
+        document.getElementById('productQty').value = producto.qty;
+
+        currentPhotoBase64 = producto.photo || "";
+        currentVisualSignature = producto.signature || null;
+        document.getElementById('productPhotoPreview').src = currentPhotoBase64 || PLACEHOLDER_IMG;
+
+        document.getElementById('visualMatchesPanel').classList.add('hidden');
+        document.getElementById('scanStatus').textContent = "✅ Producto cargado desde coincidencia visual.";
+        buscarEnInventarioLocal();
     };
 
     window.detenerEscaner = function() {
         isScanning = false;
+        cameraMode = null;
         if (scanInterval) {
             clearInterval(scanInterval);
             scanInterval = null;
@@ -405,7 +741,8 @@
             videoStream = null;
         }
         document.getElementById('scannerContainer').classList.add('hidden');
-        document.getElementById('startScanBtn').classList.remove('hidden');
+        document.getElementById('cameraButtonsGrid').classList.remove('hidden');
+        document.getElementById('captureVisualBtn').classList.add('hidden');
         document.getElementById('stopScanBtn').classList.add('hidden');
     };
 
@@ -420,7 +757,10 @@
             document.getElementById('productName').value = "";
             document.getElementById('productPrice').value = "";
             document.getElementById('productQty').value = 1;
-            document.getElementById('scanStatus').textContent = "🆕 Código nuevo. Ingresa sus datos para registrarlo.";
+            currentPhotoBase64 = "";
+            currentVisualSignature = null;
+            document.getElementById('productPhotoPreview').src = PLACEHOLDER_IMG;
+            document.getElementById('scanStatus').textContent = "🆕 Código nuevo. Toma su foto e ingresa sus datos.";
             document.getElementById('productName').focus();
         }
     }
@@ -441,9 +781,15 @@
             document.getElementById('productName').value = exacto.name;
             document.getElementById('productPrice').value = exacto.price;
             document.getElementById('productQty').value = exacto.qty;
+
+            if (exacto.photo && !currentPhotoBase64) {
+                currentPhotoBase64 = exacto.photo;
+                currentVisualSignature = exacto.signature || null;
+                document.getElementById('productPhotoPreview').src = exacto.photo;
+            }
             
             alertBox.style.display = 'block';
-            alertBox.innerHTML = `📌 <b>Registro encontrado:</b> "${exacto.displayName}"<br>Existencia actual: <b>${exacto.qty}</b> | Precio: <b>Q${parseFloat(exacto.price).toFixed(2)}</b>.<br>Modifica los campos para actualizar.`;
+            alertBox.innerHTML = `📌 <b>Registro encontrado:</b> "${exacto.barcode} - ${exacto.displayName}"<br>Existencia actual: <b>${exacto.qty}</b> | Precio: <b>Q${parseFloat(exacto.price).toFixed(2)}</b>.<br>Modifica los campos para actualizar.`;
             return true;
         }
 
@@ -477,13 +823,18 @@
         let inventario = [...inventarioCache];
         const index = inventario.findIndex(item => item.barcode === barcode && item.size === size);
 
+        const existingPhoto = index !== -1 ? (inventario[index].photo || "") : "";
+        const existingSig = index !== -1 ? (inventario[index].signature || null) : null;
+
         const productoObj = {
             barcode: barcode,
             name: cleanName,
             displayName: fullNameWithAdjective,
             size: size,
             price: price,
-            qty: qty
+            qty: qty,
+            photo: currentPhotoBase64 || existingPhoto,
+            signature: currentVisualSignature || existingSig
         };
 
         if (index !== -1) {
@@ -496,13 +847,17 @@
             syncStatus.textContent = "🟡 Guardando en la nube...";
             await set(inventarioRef, inventario);
             alert(`✅ Guardado en la nube:
-${fullNameWithAdjective}
+${barcode} - ${fullNameWithAdjective}
 Cantidad confirmada: ${qty}
 Precio: Q${price.toFixed(2)}`);
             
             document.getElementById('productForm').reset();
             document.getElementById('existingAlert').style.display = 'none';
+            document.getElementById('visualMatchesPanel').classList.add('hidden');
             document.getElementById('scanStatus').textContent = "";
+            currentPhotoBase64 = "";
+            currentVisualSignature = null;
+            document.getElementById('productPhotoPreview').src = PLACEHOLDER_IMG;
         } catch (err) {
             alert("❌ Error al guardar en la nube. Verifica tu conexión a internet.");
             console.error(err);
@@ -521,23 +876,32 @@ Precio: Q${price.toFixed(2)}`);
 
     function renderizarInventarioGeneral() {
         const container = document.getElementById('inventoryTableContainer');
+        const filtro = (document.getElementById('searchInventoryInput')?.value || "").toLowerCase().trim();
 
-        if (inventarioCache.length === 0) {
-            container.innerHTML = `<div class="empty-state">Tu inventario está vacío. Escanea y guarda tu primer producto.</div>`;
+        const filtrados = inventarioCache.filter(item => {
+            const texto = `${item.barcode} ${item.displayName}`.toLowerCase();
+            return texto.includes(filtro);
+        });
+
+        if (filtrados.length === 0) {
+            container.innerHTML = `<div class="empty-state">${inventarioCache.length === 0 ? "Tu inventario está vacío. Escanea y guarda tu primer producto." : "No hay productos que coincidan con tu búsqueda."}</div>`;
             return;
         }
 
         const resumenLineas = {};
-        inventarioCache.forEach(item => {
-            const key = item.displayName;
+        filtrados.forEach(item => {
+            const key = `${item.barcode} - ${item.displayName}`;
             if (!resumenLineas[key]) {
                 resumenLineas[key] = {
                     qty: 0,
-                    price: parseFloat(item.price || 0)
+                    price: parseFloat(item.price || 0),
+                    photo: item.photo || "",
+                    rawItem: item
                 };
             }
             resumenLineas[key].qty += parseInt(item.qty || 0);
             resumenLineas[key].price = parseFloat(item.price || 0);
+            if (item.photo) resumenLineas[key].photo = item.photo;
         });
 
         let html = `
@@ -554,8 +918,13 @@ Precio: Q${price.toFixed(2)}`);
 
         for (const [nombre, datos] of Object.entries(resumenLineas)) {
             html += `
-                <tr>
-                    <td>${nombre}</td>
+                <tr data-barcode="${datos.rawItem.barcode}" data-size="${datos.rawItem.size}">
+                    <td>
+                        <div class="prod-cell">
+                            <img class="prod-thumb" src="${datos.photo || PLACEHOLDER_IMG}" alt="">
+                            <span>${nombre}</span>
+                        </div>
+                    </td>
                     <td style="text-align:right;">Q${datos.price.toFixed(2)}</td>
                     <td class="num">${datos.qty}</td>
                 </tr>
@@ -564,7 +933,23 @@ Precio: Q${price.toFixed(2)}`);
 
         html += `</tbody></table>`;
         container.innerHTML = html;
+
+        container.querySelectorAll('tbody tr').forEach(tr => {
+            tr.addEventListener('click', () => {
+                const bc = tr.getAttribute('data-barcode');
+                const sz = tr.getAttribute('data-size');
+                const prod = inventarioCache.find(p => p.barcode === bc && p.size === sz);
+                if (prod) {
+                    inventoryView.classList.add('hidden');
+                    scannerView.classList.remove('hidden');
+                    headerTitle.textContent = 'Registro de Productos';
+                    toggleViewBtn.innerHTML = '☰';
+                    cargarProductoEnFormulario(prod);
+                }
+            });
+        });
     }
+    window.renderizarInventarioGeneral = renderizarInventarioGeneral;
 </script>
 </body>
 </html>
